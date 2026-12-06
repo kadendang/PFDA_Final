@@ -18,7 +18,7 @@ PI = math.pi
 player_images = []
 for i in range(1, 5):
     player_images.append(pygame.transform.scale(pygame.image.load(f'assets/player_images/{i}.png'), (30, 30)))
-player_x = 286
+player_x = 295
 player_y = 426
 direction = 0
 counter = 0
@@ -67,7 +67,7 @@ def check_position(centerx, centery):
     turns = [False, False, False, False]
     num1 = (HEIGHT - 50) // 32
     num2 = (WIDTH // 30)
-    num3 = 8
+    num3 = 15
     # check collision based on center x and y of player +/- fudge factor to match visuals
     if centerx // num2 < len(level[0]) - 1:
         if direction == 0:
@@ -84,23 +84,23 @@ def check_position(centerx, centery):
                 turns[2] = True
 
         if direction == 2 or direction == 3:
-            if 4 <= centerx % num2 <= 9:
+            if 4 <= centerx % num2 <= 16:
                 if level[(centery + num3) // num1][centerx // num2] < 3:
                     turns[3] = True
                 if level[(centery - num3) // num1][centerx // num2] < 3:
                     turns[2] = True
-            if 4 <= centery % num1 <= 9:
+            if 3 <= centery % num1 <= 15:
                 if level[centery // num1][(centerx - num2) // num2] < 3:
                     turns[1] = True
                 if level[centery // num1][(centerx + num2) // num2] < 3:
                     turns[0] = True
         if direction == 0 or direction == 1:
-            if 4 <= centerx % num2 <= 9:
+            if 4 <= centerx % num2 <= 16:
                 if level[(centery + num1) // num1][centerx // num2] < 3:
                     turns[3] = True
                 if level[(centery - num1) // num1][centerx // num2] < 3:
                     turns[2] = True
-            if 4 <= centery % num1 <= 9:
+            if 3 <= centery % num1 <= 15:
                 if level[centery // num1][(centerx - num3) // num2] < 3:
                     turns[1] = True
                 if level[centery // num1][(centerx + num3) // num2] < 3:
@@ -164,6 +164,11 @@ while run:
     for i in range(4):
         if direction_command == i and turns_allowed[i]:
             direction = i
+            # snap to center of the tile
+            if i == 0 or i == 1:  
+                player_y = (center_y // 18) * 18 - 6
+            else:                 
+                player_x = (center_x // 20) * 20 - 5
 
     if player_x > WIDTH:
         player_x = -47
