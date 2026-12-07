@@ -31,12 +31,24 @@ score = 0
 def check_collisions(scor):
     num1 = (HEIGHT - 50) // 32
     num2 = WIDTH // 30
-    if 0 < player_x < 870:
-        if level[center_y // num1][center_x // num2] == 2:
-            level[center_y // num1][center_x // num2] = 0
+    row = center_y // num1
+    col = center_x // num2
+    if 0 <= row < len(level) and 0 <= col < len(level[row]):
+        if level[row][col] == 2:
+            level[row][col] = 1
             scor += 1
     return scor
 
+def spawn_collectible():
+    available = []
+    for row in range(len(level)):
+        for col in range(len(level[row])):
+            if level[row][col] == 1:
+                available.append((row, col))
+    if not available:
+        return
+    row, col = random.choice(available)
+    level[row][col] = 2
 
 def draw_board():
     num1 = ((HEIGHT - 50) // 32)
@@ -135,6 +147,7 @@ def move_player(play_x, play_y):
         play_y += player_speed
     return play_x, play_y
 
+spawn_collectible()
 run = True
 while run:
     timer.tick(fps)
@@ -151,7 +164,11 @@ while run:
     pygame.draw.circle(screen, 'white', (center_x, center_y), 2)
     turns_allowed = check_position(center_x, center_y)
     player_x, player_y = move_player(player_x, player_y)
+    old_score = score
     score = check_collisions(score)
+
+    if score > old_score:
+        spawn_collectible()
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
