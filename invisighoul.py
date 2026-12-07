@@ -27,6 +27,15 @@ turns_allowed = [False, False, False, False]
 direction_command = 0
 player_speed = 2
 score = 0
+moving = False
+startup_counter = 0
+lives = 3
+
+def draw_misc():
+    score_text = font.render(f'Score: {score}', True, 'white')
+    screen.blit(score_text, (10, 620))
+    for i in range(lives):
+        screen.blit(pygame.transform.scale(player_images[0], (30, 30)), (400 + i * 40, 615))
 
 def check_collisions(scor):
     num1 = (HEIGHT - 50) // 32
@@ -155,15 +164,22 @@ while run:
         counter += 1
     else:
         counter = 0
+    if startup_counter < 180:
+        moving = False
+        startup_counter += 1
+    else:
+        moving = True
     screen.fill('black')
     draw_board()
     draw_player()
+    draw_misc()
     pygame.draw.rect(screen, 'red', (player_x, player_y, 30, 30), 1)
     center_x = player_x + 15
     center_y = player_y + 15
     pygame.draw.circle(screen, 'white', (center_x, center_y), 2)
     turns_allowed = check_position(center_x, center_y)
-    player_x, player_y = move_player(player_x, player_y)
+    if moving:
+        player_x, player_y = move_player(player_x, player_y)
     old_score = score
     score = check_collisions(score)
 
