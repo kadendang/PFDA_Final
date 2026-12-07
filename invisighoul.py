@@ -33,10 +33,11 @@ direction_command = 0
 player_speed = 2
 score = 0
 targets = [(player_x, player_y)]
-reveal = False
+visible = True
 moving = False
 enemy_speed = 0.2
 startup_counter = 0
+visible_counter = 660
 lives = 3
 
 class Enemy:
@@ -53,7 +54,7 @@ class Enemy:
         self.rect = self.draw()
 
     def draw(self):
-        if (not reveal):
+        if (not visible):
             screen.blit(self.img, (self.x_pos, self.y_pos))
         else:
             screen.blit(visible_img, (self.x_pos, self.y_pos))
@@ -202,6 +203,14 @@ while run:
         startup_counter += 1
     else:
         moving = True
+        visible_counter += 1
+    if visible_counter <= 600:
+        visible = False
+    elif visible_counter <= 660:
+        visible = True
+    else:
+        visible_counter = 0
+        visible = False
     screen.fill('black')
     draw_board()
     draw_player()
