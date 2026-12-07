@@ -8,6 +8,8 @@ pygame.init()
 
 WIDTH = 600
 HEIGHT = 650
+TILE_WIDTH = WIDTH // 30
+TILE_HEIGHT = (HEIGHT - 50) // 32
 screen = pygame.display.set_mode([WIDTH, HEIGHT])
 timer = pygame.time.Clock()
 fps = 60
@@ -35,35 +37,140 @@ score = 0
 targets = [(player_x, player_y)]
 visible = True
 moving = False
-enemy_speed = 0.2
+enemy_speed = 0.4
 startup_counter = 0
 visible_counter = 660
 lives = 3
 
+def is_walkable(row, col):
+    if row < 0 or row >= len(level):
+        return False
+    if col < 0 or col >= len(level[row]):
+        return False
+    if level[row][col] < 3:
+        return True
+    return False
+
 class Enemy:
-    def __init__(self, x_coord, y_coord, target, speed, img, direct):
-        self.x_pos = x_coord
-        self.y_pos = y_coord
+    def __init__(self, x_coord, y_coord, speed, img, direct):
+        self.x_pos = float(x_coord)
+        self.y_pos = float(y_coord)
         self.center_x = self.x_pos + 15
         self.center_y = self.y_pos + 15
-        self.target = target
         self.speed = speed
         self.img = img
         self.direct = direct
-        self.turns = self.check_collisions()
+        self.target = (0, 0)
+        self.last_tile = None
         self.rect = self.draw()
 
     def draw(self):
-        if (not visible):
-            screen.blit(self.img, (self.x_pos, self.y_pos))
-        else:
+        if visible:
             screen.blit(visible_img, (self.x_pos, self.y_pos))
-        enemy_rect = pygame.rect.Rect((self.center_x - 15, self.center_y - 15), (30, 30))
-        return enemy_rect
+        else:
+            screen.blit(self.img, (self.x_pos, self.y_pos))
+        return pygame.Rect(int(self.x_pos), int(self.y_pos), 30, 30)
 
-    def check_collisions(self):
-        self.turns = [False, False, False, False]
-        return self.turns
+    def get_tile(self, x, y):
+        col = round((x - TILE_WIDTH / 2) / TILE_WIDTH)
+        row = round((y - TILE_HEIGHT / 2) / TILE_HEIGHT)
+        return row, col
+
+    def get_target(self, player_x, player_y, player_direction):
+        player_row, player_col = self.get_tile(player_x, player_y)
+        tiles_ahead = 4
+        if player_direction == 0:
+            player_col += tiles_ahead
+        elif player_direction == 1:
+            player_col -= tiles_ahead
+        elif player_direction == 2:
+            player_row -= tiles_ahead
+        elif player_direction == 3:
+            player_row += tiles_ahead
+        return player_row, player_col
+
+    def check_position(self):
+        turns = [False, False, False, False]
+        row, col = self.get_tile(self.center_x, self.center_y)
+        if is_walkable(row, col + 1):
+            turns[0] = True
+        if is_walkable(row, col - 1):
+            turns[1] = True
+        if is_walkable(row - 1, col):
+            turns[2] = True
+        if is_walkable(row + 1, col):
+            turns[3] = True
+        return turns
+
+    def choose_direction(self, player_x, player_y, player_direction):
+        self.target = self.get_target(player_x, player_y, player_direction)
+        row, col = self.get_tile(self.center_x, self.center_y)
+        turns = self.check_position()
+        possible_directions = []
+
+        for i in range(4):
+            if turns[i]:
+                possible_directions.append(i)
+
+        # do not reverse direction unless there is no alternative
+        reverse = {0: 1, 1: 0, 2: 3, 3: 2}
+        if len(possible_directions) > 1:
+            reverse_direction = reverse[self.direct]
+            if reverse_direction in possible_directions:
+                possible_directions.remove(reverse_direction)
+        if not possible_directions:
+            return
+
+        target_row, target_col = self.target
+        best_direction = None
+        best_distance = float("inf")
+
+        for direction in possible_directions:
+            row_change = [0, 0, -1, 1][direction]
+            col_change = [1, -1, 0, 0][direction]
+            next_row = row + row_change
+            next_col = col + col_change
+            distance = math.sqrt((target_row - next_row) ** 2 + (target_col - next_col) ** 2)
+            if distance < best_distance:
+                best_distance = distance
+                best_direction = direction
+
+        if best_direction is not None:
+            self.direct = best_direction
+
+    def move(self, player_x, player_y, player_direction):
+        self.center_x = self.x_pos + 15
+        self.center_y = self.y_pos + 15
+        current_tile = self.get_tile(self.center_x, self.center_y)
+
+        #check whether the enemy is aligned with the tile center
+        row, col = current_tile
+
+        tile_center_x = col * TILE_WIDTH + TILE_WIDTH / 2
+        tile_center_y = row * TILE_HEIGHT + TILE_HEIGHT / 2
+
+        aligned = (abs(self.center_x - tile_center_x) <= max(self.speed, 0.5) and
+        abs(self.center_y - tile_center_y) <= max(self.speed, 0.5)
+        )
+
+        # only choose a new direction once upon entering a tile
+        if aligned and current_tile != self.last_tile:
+            self.last_tile = current_tile
+            self.choose_direction(player_x, player_y, player_direction)
+
+        if self.direct == 0:
+            self.x_pos += self.speed
+        elif self.direct == 1:
+            self.x_pos -= self.speed
+        elif self.direct == 2:
+            self.y_pos -= self.speed
+        elif self.direct == 3:
+            self.y_pos += self.speed
+
+        self.center_x = self.x_pos + 15
+        self.center_y = self.y_pos + 15
+
+        self.rect = self.draw()
 
 def draw_misc():
     score_text = font.render(f'Score: {score}', True, 'white')
@@ -191,6 +298,7 @@ def move_player(play_x, play_y):
     return play_x, play_y
 
 spawn_collectible()
+enemy = Enemy(enemy_x, enemy_y, enemy_speed, enemy_img, enemy_direction)
 run = True
 while run:
     timer.tick(fps)
@@ -214,7 +322,6 @@ while run:
     screen.fill('black')
     draw_board()
     draw_player()
-    enemy = Enemy(enemy_x, enemy_y, targets[0], enemy_speed, enemy_img, enemy_direction)
     draw_misc()
     pygame.draw.rect(screen, 'red', (player_x, player_y, 30, 30), 1)
     center_x = player_x + 15
@@ -223,6 +330,10 @@ while run:
     turns_allowed = check_position(center_x, center_y)
     if moving:
         player_x, player_y = move_player(player_x, player_y)
+        enemy.speed = min(0.4 + score * 0.2, 2.2)
+        enemy.move(player_x + 15, player_y + 15, direction)
+    else:
+        enemy.draw()
     old_score = score
     score = check_collisions(score)
 
