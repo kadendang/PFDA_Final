@@ -18,18 +18,51 @@ PI = math.pi
 player_images = []
 for i in range(1, 5):
     player_images.append(pygame.transform.scale(pygame.image.load(f'assets/player_images/{i}.png'), (30, 30)))
+enemy_img = pygame.transform.scale(pygame.image.load(f'assets/enemy_images/enemy.png'), (30, 30))
+visible_img = pygame.transform.scale(pygame.image.load(f'assets/enemy_images/visible.png'), (30, 30))
 player_x = 295
 player_y = 426
 direction = 0
+enemy_x = 295
+enemy_y = 210
+enemy_direction = 0
 counter = 0
 # right, left, up, down
 turns_allowed = [False, False, False, False]
 direction_command = 0
 player_speed = 2
 score = 0
+targets = [(player_x, player_y)]
+reveal = False
 moving = False
+enemy_speed = 0.2
 startup_counter = 0
 lives = 3
+
+class Enemy:
+    def __init__(self, x_coord, y_coord, target, speed, img, direct):
+        self.x_pos = x_coord
+        self.y_pos = y_coord
+        self.center_x = self.x_pos + 15
+        self.center_y = self.y_pos + 15
+        self.target = target
+        self.speed = speed
+        self.img = img
+        self.direct = direct
+        self.turns = self.check_collisions()
+        self.rect = self.draw()
+
+    def draw(self):
+        if (not reveal):
+            screen.blit(self.img, (self.x_pos, self.y_pos))
+        else:
+            screen.blit(visible_img, (self.x_pos, self.y_pos))
+        enemy_rect = pygame.rect.Rect((self.center_x - 15, self.center_y - 15), (30, 30))
+        return enemy_rect
+
+    def check_collisions(self):
+        self.turns = [False, False, False, False]
+        return self.turns
 
 def draw_misc():
     score_text = font.render(f'Score: {score}', True, 'white')
@@ -172,6 +205,7 @@ while run:
     screen.fill('black')
     draw_board()
     draw_player()
+    enemy = Enemy(enemy_x, enemy_y, targets[0], enemy_speed, enemy_img, enemy_direction)
     draw_misc()
     pygame.draw.rect(screen, 'red', (player_x, player_y, 30, 30), 1)
     center_x = player_x + 15
