@@ -7,7 +7,7 @@ Demo Video: <https://youtu.be/g1XZR-GLNxc>
 GitHub Repo: <https://github.com/kadendang/PFDA_Final.git>
 
 ## Description
-Invisighoul is a Pac-Man-inspired arcade game. The goal is to navigate through a maze, collect points, and avoid the ghost chasing the player. The ghost is invisible, so the player must approximate the ghost's location using visual and audio cues. When the ghost is closer, the EMF level and music volume increases. The game tracks the player's score and lives, and ends when the player runs out of lives. Players can start or restart the game by pressing the spacebar.
+Invisighoul is a Pac-Man-inspired arcade game. The goal is to navigate through a maze, collect points, and avoid the ghost chasing the player. The ghost is invisible, so the player must approximate the ghost's location using visual and audio cues. When the ghost is closer, the EMF level and music volume increases. The game tracks the player's score and lives, and ends when the player runs out of lives. Players start/restart the game by pressing the spacebar and move with the arrow keys.
 
 The game uses a tile-based board to create its maze. The board is stored as a grid of numbers in board.py, with each number representing a different type of tile, such as a wall, corner, or collectible. The main file handles the gameplay, including drawing the maze, moving the player, spawning collectibles, tracking the score, and controlling the enemy.
 
