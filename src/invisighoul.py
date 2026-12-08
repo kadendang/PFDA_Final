@@ -305,9 +305,11 @@ def check_collisions(scor):
 
 def spawn_collectible():
     available = []
+    player_row = int((player_y + 15) // TILE_HEIGHT)
+    player_col = int((player_x + 15) // TILE_WIDTH)
     for row in range(len(level)):
         for col in range(len(level[row])):
-            if level[row][col] == 1:
+            if level[row][col] == 1 and (row, col) != (player_row, player_col):
                 available.append((row, col))
     if not available:
         return
