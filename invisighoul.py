@@ -5,9 +5,11 @@ import random
 import math
 
 pygame.init()
-pygame.mixer.music.load('assets/music/chase_theme.mp3')
+pygame.mixer.music.load('assets/audio/bgm_chase.mp3')
 pygame.mixer.music.set_volume(0.1)
 pygame.mixer.music.play(-1)
+thunder = pygame.mixer.Sound('assets/audio/sfx_thunder.mp3')
+thunder.set_volume(0.5)
 
 WIDTH = 600
 HEIGHT = 650
@@ -18,7 +20,7 @@ timer = pygame.time.Clock()
 fps = 60
 font = pygame.font.Font('freesansbold.ttf', 20)
 level = boards
-color = 'brown'
+board_color = 'brown'
 PI = math.pi
 player_images = []
 for i in range(1, 5):
@@ -188,9 +190,20 @@ def check_enemy_collision():
     global lives, player_x, player_y
     global direction, direction_command
     global startup_counter, moving
-    global turns_allowed
+    global turns_allowed, board_color, visible
 
     if player_circle.colliderect(enemy.rect):
+        board_color = 'white'
+        visible = True
+        thunder.play()
+
+        screen.fill('black')
+        draw_board()
+        draw_player()
+        enemy.rect = enemy.draw()
+        pygame.display.flip()
+        pygame.time.delay(500)
+
         lives -= 1
         player_x = 295
         player_y = 426
@@ -275,22 +288,22 @@ def draw_board():
             if level[i][j] == 2:
                 pygame.draw.circle(screen, 'white', (j * num2 + (0.5 * num2), i * num1 + (0.5 * num1)), 4)
             if level[i][j] == 3:
-                pygame.draw.line(screen, color, (j * num2 + (0.5 * num2), i * num1),
+                pygame.draw.line(screen, board_color, (j * num2 + (0.5 * num2), i * num1),
                                  (j * num2 + (0.5 * num2), i * num1 + num1), 3)
             if level[i][j] == 4 or level[i][j] == 9:
-                pygame.draw.line(screen, color, (j * num2, i * num1 + (0.5 * num1)),
+                pygame.draw.line(screen, board_color, (j * num2, i * num1 + (0.5 * num1)),
                                  (j * num2 + num2, i * num1 + (0.5 * num1)), 3)
             if level[i][j] == 5:
-                pygame.draw.arc(screen, color, [(j * num2 - (num2 * 0.4)) - 2, (i * num1 + (0.5 * num1)), num2, num1],
+                pygame.draw.arc(screen, board_color, [(j * num2 - (num2 * 0.4)) - 2, (i * num1 + (0.5 * num1)), num2, num1],
                                 0, PI / 2, 3)
             if level[i][j] == 6:
-                pygame.draw.arc(screen, color,
+                pygame.draw.arc(screen, board_color,
                                 [(j * num2 + (num2 * 0.5)), (i * num1 + (0.5 * num1)), num2, num1], PI / 2, PI, 3)
             if level[i][j] == 7:
-                pygame.draw.arc(screen, color, [(j * num2 + (num2 * 0.5)), (i * num1 - (0.4 * num1)), num2, num1], PI,
+                pygame.draw.arc(screen, board_color, [(j * num2 + (num2 * 0.5)), (i * num1 - (0.4 * num1)), num2, num1], PI,
                                 3 * PI / 2, 3)
             if level[i][j] == 8:
-                pygame.draw.arc(screen, color,
+                pygame.draw.arc(screen, board_color,
                                 [(j * num2 - (num2 * 0.4)) - 2, (i * num1 - (0.4 * num1)), num2, num1], 3 * PI / 2,
                                 2 * PI, 3)
 
@@ -381,8 +394,12 @@ while run:
         visible_counter += 1
     if visible_counter <= 600:
         visible = False
+        board_color = 'brown'
     elif visible_counter <= 660:
         visible = True
+        if visible_counter == 601:
+            board_color = 'white'
+            thunder.play()
     else:
         visible_counter = 0
         visible = False
