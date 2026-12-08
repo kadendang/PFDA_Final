@@ -3,11 +3,11 @@ import pygame
 import sys
 import random
 import math
+import copy
 
 pygame.init()
 pygame.mixer.music.load('assets/audio/bgm_chase.mp3')
 pygame.mixer.music.set_volume(0.1)
-pygame.mixer.music.play(-1)
 thunder = pygame.mixer.Sound('assets/audio/sfx_thunder.mp3')
 thunder.set_volume(0.5)
 collect = pygame.mixer.Sound('assets/audio/sfx_collect.mp3')
@@ -21,7 +21,7 @@ screen = pygame.display.set_mode([WIDTH, HEIGHT])
 timer = pygame.time.Clock()
 fps = 60
 font = pygame.font.Font('freesansbold.ttf', 20)
-level = boards
+level = copy.deepcopy(boards)
 board_color = 'brown'
 PI = math.pi
 player_images = []
@@ -48,6 +48,10 @@ enemy_speed = 0.4
 startup_counter = 0
 visible_counter = 660
 lives = 3
+game_started = False
+game_over = False
+title_font = pygame.font.Font('freesansbold.ttf', 50)
+message_font = pygame.font.Font('freesansbold.ttf', 25)
 
 def is_walkable(row, col):
     if row < 0 or row >= len(level):
@@ -229,6 +233,28 @@ def check_enemy_collision():
             return False
     return True
 
+def draw_start_screen():
+    screen.fill('black')
+    title_text = title_font.render('INVISIGHOUL', True, 'white')
+    start_text = message_font.render('Press SPACE to start', True, 'white')
+    title_rect = title_text.get_rect(center=(WIDTH // 2, 290))
+    start_rect = start_text.get_rect(center=(WIDTH // 2, 400))
+    screen.blit(title_text, title_rect)
+    screen.blit(start_text, start_rect)
+
+
+def draw_game_over_screen():
+    screen.fill('black')
+    gameover_text = title_font.render('GAME OVER', True, 'red')
+    score_text = message_font.render(f'Final Score: {score}', True, 'white')
+    restart_text = message_font.render('Press SPACE to restart', True, 'white')
+    gameover_rect = gameover_text.get_rect(center=(WIDTH // 2, 265))
+    score_rect = score_text.get_rect(center=(WIDTH // 2, 350))
+    restart_rect = restart_text.get_rect(center=(WIDTH // 2, 435))
+    screen.blit(gameover_text, gameover_rect)
+    screen.blit(score_text, score_rect)
+    screen.blit(restart_text, restart_rect)
+
 def draw_player_info():
     score_text = font.render(f'Score: {score}', True, 'white')
     screen.blit(score_text, (10, 620))
@@ -380,93 +406,157 @@ def move_player(play_x, play_y):
         play_y += player_speed
     return play_x, play_y
 
-spawn_collectible()
-enemy = Enemy(enemy_x, enemy_y, enemy_speed, enemy_img, enemy_direction)
-run = True
-while run:
-    timer.tick(fps)
-    if counter < 19:
-        counter += 1
-    else:
-        counter = 0
-    if startup_counter < 180:
-        moving = False
-        startup_counter += 1
-    else:
-        moving = True
-        visible_counter += 1
-    if visible_counter <= 600:
-        visible = False
-        board_color = 'brown'
-    elif visible_counter <= 660:
-        visible = True
-        if visible_counter == 601:
-            board_color = 'white'
-            thunder.play()
-    else:
-        visible_counter = 0
-        visible = False
-    screen.fill('black')
-    draw_board()
-    draw_player()
-    draw_player_info()
-    #pygame.draw.rect(screen, 'red', (player_x, player_y, 30, 30), 1)
-    center_x = player_x + 15
-    center_y = player_y + 15
-    #pygame.draw.circle(screen, 'white', (center_x, center_y), 2)
-    turns_allowed = check_position(center_x, center_y)
-    if moving:
-        player_x, player_y = move_player(player_x, player_y)
+def reset_game():
+    global level, score, lives
+    global player_x, player_y, direction, direction_command
+    global startup_counter, visible_counter, visible
+    global moving, board_color, counter, turns_allowed
+    global game_over
+    level = copy.deepcopy(boards)
+    score = 0
+    lives = 3
+    player_x = 295
+    player_y = 426
+    direction = 0
+    direction_command = 0
+    enemy.x_pos = 295
+    enemy.y_pos = 210
+    enemy.speed = 0.4
+    enemy.direct = 0
+    enemy.last_tile = None
+    enemy.center_x = enemy.x_pos + 15
+    enemy.center_y = enemy.y_pos + 15
+    enemy.rect = enemy.draw()
+    startup_counter = 0
+    visible_counter = 660
+    visible = True
+    moving = False
+    board_color = 'brown'
+    counter = 0
+    turns_allowed = [False, False, False, False]
+    game_over = False
+    spawn_collectible()
+
+def main():
+    global game_started, game_over
+    global direction, direction_command
+    global player_x, player_y
+    global score, counter
+    global startup_counter, moving
+    global visible_counter, visible, board_color
+    global turns_allowed
+    global center_x, center_y, player_circle
+    global enemy
+
+    spawn_collectible()
+    enemy = Enemy(enemy_x, enemy_y, enemy_speed, enemy_img, enemy_direction)
+    run = True
+    while run:
+        timer.tick(fps)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                run = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    if not game_started:
+                        game_started = True
+                        pygame.mixer.music.play(-1)
+                        collect.play()
+                    elif game_over:
+                        reset_game()
+                        collect.play()
+                if game_started and not game_over:
+                    if event.key == pygame.K_RIGHT:
+                        direction_command = 0
+                    if event.key == pygame.K_LEFT:
+                        direction_command = 1
+                    if event.key == pygame.K_UP:
+                        direction_command = 2
+                    if event.key == pygame.K_DOWN:
+                        direction_command = 3
+            if event.type == pygame.KEYUP:
+                if game_started and not game_over:
+                    if event.key == pygame.K_RIGHT and direction_command == 0:
+                        direction_command = direction
+                    if event.key == pygame.K_LEFT and direction_command == 1:
+                        direction_command = direction
+                    if event.key == pygame.K_UP and direction_command == 2:
+                        direction_command = direction
+                    if event.key == pygame.K_DOWN and direction_command == 3:
+                        direction_command = direction
+        if not game_started:
+            draw_start_screen()
+            pygame.display.flip()
+            continue
+        if game_over:
+            draw_game_over_screen()
+            pygame.display.flip()
+            continue
+        if counter < 19:
+            counter += 1
+        else:
+            counter = 0
+        if startup_counter < 180:
+            moving = False
+            startup_counter += 1
+        else:
+            moving = True
+            visible_counter += 1
+        if visible_counter <= 600:
+            visible = False
+            board_color = 'brown'
+        elif visible_counter <= 660:
+            visible = True
+            if visible_counter == 601:
+                board_color = 'white'
+                thunder.play()
+        else:
+            visible_counter = 0
+            visible = False
+        screen.fill('black')
+        draw_board()
+        draw_player()
+        draw_player_info()
+        #pygame.draw.rect(screen, 'red', (player_x, player_y, 30, 30), 1)
         center_x = player_x + 15
         center_y = player_y + 15
-        enemy.speed = min(0.4 + score * 0.2, 2.2)
-        enemy.move(player_x + 15, player_y + 15, direction)
-        player_circle = pygame.Rect(center_x - 12, center_y - 12, 24, 24)
-        if not check_enemy_collision():
-            run = False
-    else:
-        enemy.rect = enemy.draw()
-    old_score = score
-    score = check_collisions(score)
+        #pygame.draw.circle(screen, 'white', (center_x, center_y), 2)
+        turns_allowed = check_position(center_x, center_y)
+        if moving:
+            player_x, player_y = move_player(player_x, player_y)
+            center_x = player_x + 15
+            center_y = player_y + 15
+            enemy.speed = min(0.4 + score * 0.2, 2.2)
+            enemy.move(player_x + 15, player_y + 15, direction)
+            player_circle = pygame.Rect(center_x - 12, center_y - 12, 24, 24)
+            if not check_enemy_collision():
+                game_over = True
+                moving = False
+                startup_counter = 0
+        else:
+            enemy.rect = enemy.draw()
+        old_score = score
+        score = check_collisions(score)
 
-    if score > old_score:
-        spawn_collectible()
+        if score > old_score:
+            spawn_collectible()
 
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            run = False
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_RIGHT:
-                direction_command = 0
-            if event.key == pygame.K_LEFT:
-                direction_command = 1
-            if event.key == pygame.K_UP:
-                direction_command = 2
-            if event.key == pygame.K_DOWN:
-                direction_command = 3
-        if event.type == pygame.KEYUP:
-            if event.key == pygame.K_RIGHT and direction_command == 0:
-                direction_command = direction
-            if event.key == pygame.K_LEFT and direction_command == 1:
-                direction_command = direction
-            if event.key == pygame.K_UP and direction_command == 2:
-                direction_command = direction
-            if event.key == pygame.K_DOWN and direction_command == 3:
-                direction_command = direction
+        for i in range(4):
+            if direction_command == i and turns_allowed[i]:
+                direction = i
+                # snap to center of the tile
+                if i == 0 or i == 1:  
+                    player_y = (center_y // 18) * 18 - 6
+                else:                 
+                    player_x = (center_x // 20) * 20 - 5
 
-    for i in range(4):
-        if direction_command == i and turns_allowed[i]:
-            direction = i
-            # snap to center of the tile
-            if i == 0 or i == 1:  
-                player_y = (center_y // 18) * 18 - 6
-            else:                 
-                player_x = (center_x // 20) * 20 - 5
+        if player_x > WIDTH:
+            player_x = -47
+        elif player_x < -50:
+            player_x = WIDTH-3
+        update_music_volume()
+        pygame.display.flip()
+    pygame.quit()
 
-    if player_x > WIDTH:
-        player_x = -47
-    elif player_x < -50:
-        player_x = WIDTH-3
-    update_music_volume()
-    pygame.display.flip()
-pygame.quit()
+if __name__ == "__main__":
+    main()
