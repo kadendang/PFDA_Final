@@ -5,6 +5,9 @@ import random
 import math
 
 pygame.init()
+pygame.mixer.music.load('assets/music/chase_theme.mp3')
+pygame.mixer.music.set_volume(0.1)
+pygame.mixer.music.play(-1)
 
 WIDTH = 600
 HEIGHT = 650
@@ -173,6 +176,14 @@ class Enemy:
 
         self.rect = self.draw()
 
+def get_enemy_distance():
+    player_center_x = player_x + 15
+    player_center_y = player_y + 15
+    distance_x = enemy.center_x - player_center_x
+    distance_y = enemy.center_y - player_center_y
+    distance = math.sqrt(distance_x ** 2 + distance_y ** 2)
+    return distance
+
 def check_enemy_collision():
     global lives, player_x, player_y
     global direction, direction_command
@@ -203,11 +214,36 @@ def check_enemy_collision():
             return False
     return True
 
-def draw_misc():
+def draw_player_info():
     score_text = font.render(f'Score: {score}', True, 'white')
     screen.blit(score_text, (10, 620))
     for i in range(lives):
         screen.blit(pygame.transform.scale(player_images[0], (30, 30)), (475 + i * 40, 615))
+    distance = get_enemy_distance()
+    if distance > 250:
+        emf_level = 1
+        emf_color = (0, 255, 0)
+    elif distance > 200:
+        emf_level = 2
+        emf_color = (150, 255, 0)
+    elif distance > 150:
+        emf_level = 3
+        emf_color = (255, 255, 0)
+    elif distance > 100:
+        emf_level = 4
+        emf_color = (255, 150, 0)
+    else:
+        emf_level = 5
+        emf_color = (255, 0, 0)
+    distance_text = font.render(f'EMF LEVEL: {emf_level}', True, emf_color)
+    screen.blit(distance_text, (225, 620))
+
+def update_music_volume():
+    distance = get_enemy_distance()
+    max_distance = 250
+    proximity = max(0, 1 - distance / max_distance)
+    volume = proximity ** 2
+    pygame.mixer.music.set_volume(volume)
 
 def check_collisions(scor):
     num1 = (HEIGHT - 50) // 32
@@ -353,11 +389,11 @@ while run:
     screen.fill('black')
     draw_board()
     draw_player()
-    draw_misc()
-    pygame.draw.rect(screen, 'red', (player_x, player_y, 30, 30), 1)
+    draw_player_info()
+    #pygame.draw.rect(screen, 'red', (player_x, player_y, 30, 30), 1)
     center_x = player_x + 15
     center_y = player_y + 15
-    pygame.draw.circle(screen, 'white', (center_x, center_y), 2)
+    #pygame.draw.circle(screen, 'white', (center_x, center_y), 2)
     turns_allowed = check_position(center_x, center_y)
     if moving:
         player_x, player_y = move_player(player_x, player_y)
@@ -411,6 +447,6 @@ while run:
         player_x = -47
     elif player_x < -50:
         player_x = WIDTH-3
-
+    update_music_volume()
     pygame.display.flip()
 pygame.quit()
