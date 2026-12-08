@@ -1,5 +1,4 @@
-# PROJECT TITLE
-Invisighoul
+# Invisighoul
 
 ## Demo
 Demo Video: <https://youtu.be/g1XZR-GLNxc>
