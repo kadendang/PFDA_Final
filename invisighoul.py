@@ -10,6 +10,8 @@ pygame.mixer.music.set_volume(0.1)
 pygame.mixer.music.play(-1)
 thunder = pygame.mixer.Sound('assets/audio/sfx_thunder.mp3')
 thunder.set_volume(0.5)
+collect = pygame.mixer.Sound('assets/audio/sfx_collect.mp3')
+collect.set_volume(0.5)
 
 WIDTH = 600
 HEIGHT = 650
@@ -267,6 +269,7 @@ def check_collisions(scor):
         if level[row][col] == 2:
             level[row][col] = 1
             scor += 1
+            collect.play()
     return scor
 
 def spawn_collectible():
@@ -286,7 +289,7 @@ def draw_board():
     for i in range(len(level)):
         for j in range(len(level[i])):
             if level[i][j] == 2:
-                pygame.draw.circle(screen, 'white', (j * num2 + (0.5 * num2), i * num1 + (0.5 * num1)), 4)
+                pygame.draw.circle(screen, 'yellow', (j * num2 + (0.5 * num2), i * num1 + (0.5 * num1)), 8)
             if level[i][j] == 3:
                 pygame.draw.line(screen, board_color, (j * num2 + (0.5 * num2), i * num1),
                                  (j * num2 + (0.5 * num2), i * num1 + num1), 3)
