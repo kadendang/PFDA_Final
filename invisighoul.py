@@ -69,7 +69,8 @@ class Enemy:
             screen.blit(visible_img, (self.x_pos, self.y_pos))
         else:
             screen.blit(self.img, (self.x_pos, self.y_pos))
-        return pygame.Rect(int(self.x_pos), int(self.y_pos), 30, 30)
+        enemy_rect = pygame.Rect(self.center_x - 12, self.center_y - 12, 24, 24)
+        return enemy_rect
 
     def get_tile(self, x, y):
         col = round((x - TILE_WIDTH / 2) / TILE_WIDTH)
@@ -172,11 +173,41 @@ class Enemy:
 
         self.rect = self.draw()
 
+def check_enemy_collision():
+    global lives, player_x, player_y
+    global direction, direction_command
+    global startup_counter, moving
+    global turns_allowed
+
+    if player_circle.colliderect(enemy.rect):
+        lives -= 1
+        player_x = 295
+        player_y = 426
+        direction = 0
+        direction_command = 0
+        turns_allowed = [False, False, False, False]
+
+        enemy.x_pos = 295
+        enemy.y_pos = 210
+        enemy.direct = 0
+        enemy.last_tile = None
+
+        enemy.center_x = enemy.x_pos + 15
+        enemy.center_y = enemy.y_pos + 15
+        enemy.rect = enemy.draw()
+
+        startup_counter = 0
+        moving = False
+
+        if lives <= 0:
+            return False
+    return True
+
 def draw_misc():
     score_text = font.render(f'Score: {score}', True, 'white')
     screen.blit(score_text, (10, 620))
     for i in range(lives):
-        screen.blit(pygame.transform.scale(player_images[0], (30, 30)), (400 + i * 40, 615))
+        screen.blit(pygame.transform.scale(player_images[0], (30, 30)), (475 + i * 40, 615))
 
 def check_collisions(scor):
     num1 = (HEIGHT - 50) // 32
@@ -330,10 +361,15 @@ while run:
     turns_allowed = check_position(center_x, center_y)
     if moving:
         player_x, player_y = move_player(player_x, player_y)
+        center_x = player_x + 15
+        center_y = player_y + 15
         enemy.speed = min(0.4 + score * 0.2, 2.2)
         enemy.move(player_x + 15, player_y + 15, direction)
+        player_circle = pygame.Rect(center_x - 12, center_y - 12, 24, 24)
+        if not check_enemy_collision():
+            run = False
     else:
-        enemy.draw()
+        enemy.rect = enemy.draw()
     old_score = score
     score = check_collisions(score)
 
