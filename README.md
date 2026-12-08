@@ -1,4 +1,4 @@
-# Invisighoul
+# Invisighoul 👻
 
 ## Demo
 Demo Video: <https://youtu.be/g1XZR-GLNxc>
@@ -14,5 +14,5 @@ The game uses a tile-based board to create its maze. The board is stored as a gr
 The enemy uses the player's position and direction to choose where to move. It targets four tiles ahead of where the player is facing, attempting to flank them. It checks which neighboring tiles are walkable and chooses a direction that brings it closer to its target. As the score increases, the ghost's speed increases. This gives the enemy the ability to pursue the player while navigating the maze. The project also includes an assets folder containing the game's sprites and music.
 
 This project was made with the help of the following YouTube tutorials:
-<https://youtu.be/9H27CimgPsQ?si=xBGXtFvLqP1Z3AbI>
-<https://youtu.be/sUh49-iv_mc?si=FdLqYp-eEcjbGNeB>
+- <https://youtu.be/9H27CimgPsQ?si=xBGXtFvLqP1Z3AbI>
+- <https://youtu.be/sUh49-iv_mc?si=FdLqYp-eEcjbGNeB>
