@@ -3,13 +3,17 @@ import pygame
 import random
 import math
 import copy
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSET_DIR = os.path.join(BASE_DIR, '..', 'assets')
 
 pygame.init()
-pygame.mixer.music.load('assets/audio/bgm_chase.mp3')
+pygame.mixer.music.load(os.path.join(ASSET_DIR, 'audio', 'bgm_chase.mp3'))
 pygame.mixer.music.set_volume(0.1)
-thunder = pygame.mixer.Sound('assets/audio/sfx_thunder.mp3')
+thunder = pygame.mixer.Sound(os.path.join(ASSET_DIR, 'audio', 'sfx_thunder.mp3'))
 thunder.set_volume(0.5)
-collect = pygame.mixer.Sound('assets/audio/sfx_collect.mp3')
+collect = pygame.mixer.Sound(os.path.join(ASSET_DIR, 'audio', 'sfx_collect.mp3'))
 collect.set_volume(0.5)
 
 WIDTH = 600
@@ -19,15 +23,15 @@ TILE_HEIGHT = (HEIGHT - 50) // 32
 screen = pygame.display.set_mode([WIDTH, HEIGHT])
 timer = pygame.time.Clock()
 fps = 60
-font = pygame.font.Font('freesansbold.ttf', 20)
 level = copy.deepcopy(boards)
 board_color = 'brown'
 PI = math.pi
 player_images = []
 for i in range(1, 5):
-    player_images.append(pygame.transform.scale(pygame.image.load(f'assets/player_images/{i}.png'), (30, 30)))
-enemy_img = pygame.transform.scale(pygame.image.load(f'assets/enemy_images/enemy.png'), (30, 30))
-visible_img = pygame.transform.scale(pygame.image.load(f'assets/enemy_images/visible.png'), (30, 30))
+    image_path = os.path.join(ASSET_DIR, 'player_images', f'{i}.png')
+    player_images.append(pygame.transform.scale(pygame.image.load(image_path), (30, 30)))
+enemy_img = pygame.transform.scale(pygame.image.load(os.path.join(ASSET_DIR, 'enemy_images', 'enemy.png')), (30, 30))
+visible_img = pygame.transform.scale(pygame.image.load(os.path.join(ASSET_DIR, 'enemy_images', 'visible.png')), (30, 30))
 player_x = 295
 player_y = 426
 direction = 0
@@ -49,8 +53,10 @@ visible_counter = 660
 lives = 3
 game_started = False
 game_over = False
-title_font = pygame.font.Font('freesansbold.ttf', 50)
-message_font = pygame.font.Font('freesansbold.ttf', 25)
+font_path = os.path.join(BASE_DIR, 'freesansbold.ttf')
+font = pygame.font.Font(font_path, 20)
+title_font = pygame.font.Font(font_path, 50)
+message_font = pygame.font.Font(font_path, 25)
 
 def is_walkable(row, col):
     if row < 0 or row >= len(level):
